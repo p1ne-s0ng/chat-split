@@ -1,0 +1,17 @@
+{
+  "name": "reverse-branch",
+  "version": "4.1.0-alpha.5",
+  "description": "反向分支，保留选定起点之后的双方文字供模型续聊。",
+  "interface": {
+    "displayName": "Chat Split · 反向分支",
+    "shortDescription": "启用可选 Hook 后输入 ::split 或 ：：split。",
+    "developerName": "Chat Split",
+    "longDescription": "选择起点与目标工作区，新聊天继承所选文字。手动入口需选择来源聊天，新目录需在桌面端添加后刷新。仅限本机，附件不复制。"
+  },
+  "keywords": [
+    "split",
+    "chat-split",
+    "reverse-branch",
+    "反向分支"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "split-local",
+  "interface": {
+    "displayName": "Chat Split Lab"
+  },
+  "plugins": [
+    {
+      "name": "reverse-branch",
+      "source": {
+        "source": "local",
+        "path": "./plugins/reverse-branch"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

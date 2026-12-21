@@ -1,0 +1,28 @@
+﻿# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+
+# System files
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+
+# Personal configuration
+.env
+.env.*
+Create-Shortcut.ps1
+
+# Release archives
+*.zip

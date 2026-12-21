@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"${PLUGIN_ROOT}/branch.py\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}
