@@ -101,4 +101,4 @@ codex plugin marketplace remove split-local
 
 ## 许可证
 
-本仓库尚未选定许可证。
+Chat Split 采用 [MIT 许可证](LICENSE)。版权所有 © 2026 p1ne-s0ng。

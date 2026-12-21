@@ -99,4 +99,4 @@ Next priorities are reliable sidebar placement and wider CLI compatibility. Cros
 
 ## License
 
-No license has been selected for this repository yet.
+Chat Split is available under the [MIT License](LICENSE). Copyright © 2026 p1ne-s0ng.
