@@ -1,27 +1,102 @@
-# Chat Split 4.1 Alpha 5 · 反向分支
+# Chat Split
 
-Windows 实验版。选一条用户发言，把从这里开始的双方可见文字带入新的工作区聊天，保留原聊天。需要 Windows、Python 3.14（含 Tk）和 Codex CLI。当前写入仅允许隔离测试已覆盖的 CLI 0.179.0-alpha.5.1。后续版本需重新验证并更新兼容列表。
+English · [简体中文](README.zh-CN.md)
 
-## 入口
+**Start a new Codex chat at the moment you changed topics.** Pick one of your messages and a destination workspace. The new chat includes that message and the visible conversation that followed. The original stays intact.
 
-- 手动使用时，无须启用 Hook。在可以找到 codex.exe 的终端中进入项目根目录，运行 python -I -B plugins/reverse-branch/branch.py --manual。手动方式读取本地聊天列表标题或预览，仅在选择后读取该聊天历史。
-- 可选插件来源为 Chat Split Lab，插件为 reverse-branch@split-local。使用 Codex CLI 在项目根运行 codex plugin marketplace add . 和 codex plugin add reverse-branch@split-local。要启用指令，请在设置的 Hooks 页或 CLI /hooks 中审核 UserPromptSubmit。要完全避免普通消息触发程序，请禁用这个钩子，手动入口仍可用。插件卡片本身没有直接启动窗口的按钮。
-- 钩子接触每次提交的文字。非匹配消息直接放行，不记录内容。仅单独发送 ::split 或 ：：split 时启动独立选择窗口。提交会被拦截，选择窗口无自动关闭倒计时，用户可按 Esc 取消。若宿主终止子进程，请改用手动入口。未启用或未信任时不要发指令，以免作为普通消息发送。
+> **Windows · 4.1.0-alpha.5 · Chinese interface**
+>
+> This build writes sessions only with Codex CLI **`0.179.0-alpha.5.1`**. It relies on an internal session format. Check your version before installing.
 
-## 选择和创建
+## What gets copied?
 
-已有工作区按桌面端映射匹配。插件只读当前配置的桌面项目和编号映射，不写设置数据库。多目录项目每个目录显示一行，未映射的后台项目不显示。没有桌面设置库的 CLI 环境只列已有后台项目，重复项无法确定时停止。
+Imagine you finish writing meeting notes and start designing a reading app in the same chat. Three turns later you realize the app belongs in a different project.
 
-选择「＋ 新建工作区」并命名后，只新建文件夹。请在 Codex 侧边栏添加该文件夹，回到选择窗口点击「刷新」，再点目标项目。取消会保留文件夹。分支完成后仅验证后台归属和消息，桌面端可能仍需手动归入项目。
+| Turn | Your message | Original | New chat |
+| --- | --- | :---: | :---: |
+| 1 | Organize this week's meeting notes. | ✓ | |
+| 2 | Group action items by owner. | ✓ | |
+| **3** | **Help me design an offline reading app.** | ✓ | ✓ |
+| 4 | Start with highlights and search. | ✓ | ✓ |
+| 5 | Search needs to support Chinese. | ✓ | ✓ |
 
-文字估算按 ASCII 每四字符约一个 token、其余每字符约一个计算。只比较可见文字，不含系统提示、工具、压缩、缓存、附件或实际分词差异，不代表实际费用。创建分支不主动请求模型。续聊会将所选文字作为历史提交给模型，超长内容可能压缩。文件和图片仅占位，工具输出、原会话权限和任务状态不复制。跨项目转入前注意隐私。
+Choose turn 3 and the reading project. The new chat includes the replies too. You can scroll back or ask *“How should we test Chinese search?”* without bringing the meeting notes along.
 
-## 可靠性和验证
+| 1 · Pick the first message to keep | 2 · Check the estimate and pick a workspace |
+| --- | --- |
+| [![Turn 3 selected in the Chinese message picker](docs/step-1.png)](docs/step-1.png) | [![Reading project selected, with three turns retained](docs/step-2.png)](docs/step-2.png) |
 
-本机测试中，thread/inject_items 和 thread/resume(history) 能提供模型历史，重开后 thread/turns/list 未返回对应轮次。为保留翻阅能力，目前仍需生成新会话内部记录。完整写入临时文件并刷盘后在同目录重命名，再通过 App Server 核验项目、路径与消息。没有改写原会话或直接编辑数据库。登记后若核验失败，先检查目标项目，避免重复创建。桌面端刷新、外部进程寿命和界面展示仍需实机验收。
+Screenshots use fictional conversations and folders. **Clicking a destination immediately creates the branch.** Use `上一步` to go back or `Esc` to cancel before that click.
 
-双击 Demo.cmd 在隔离环境试用，使用虚构消息和本机回环模拟服务。不要输入私人资料或选用真实资料目录。分别以 python -B tests/文件名 运行 test_native.py（官方接口探测）、test_ui.py（点击）、test_entry.py（独立窗口）、test_split.py（冷启动和模型输入）、test_features.py（手动、全角、多目录、新建与兼容检查）。测试配置存放在系统临时目录 split-test-*。
+## Try it with sample data
 
-参考 [插件](https://developers.openai.com/plugins/build/plugins)、[Hooks](https://learn.chatgpt.com/docs/hooks)、[App Server](https://learn.chatgpt.com/docs/app-server)。
+Use PowerShell on Windows with Git, Python 3.14 including Tk, and `codex.exe` on your PATH. You can also download and extract the repository ZIP instead of cloning.
 
-4.1 Alpha 2 先分页读取轮次，失败后按消息重新读取。自动定位失败时展示来源选择。Hook 等到窗口显示才返回打开提示。
+```powershell
+git clone https://github.com/p1ne-s0ng/chat-split.git
+cd chat-split
+python -c "import sys, tkinter; print(sys.version, tkinter.TkVersion)"
+codex --version
+```
+
+If the CLI version matches the one above, run `.\Demo.cmd`. The demo uses a temporary Codex profile, a local mock model and ten fictional exchanges. Select **USER-005** and **B**. The test reopens the branch and checks that the next request contains both sides of turns 5–10 in order. It also checks that splitting sent no model request.
+
+Use only the demo projects. Test data stays in a `split-test-*` folder under the system temp directory.
+
+## Use your own chat
+
+Run commands from the repository root. Start with an existing workspace and a non-sensitive conversation.
+
+### Manual picker
+
+```powershell
+python -I -B plugins/reverse-branch/branch.py --manual
+```
+
+Select a local, unarchived chat, then the starting message and destination. Type in the search box to filter each list. This path works without installing a hook.
+
+### Optional in-chat command
+
+```powershell
+codex plugin marketplace add .
+codex plugin add reverse-branch@split-local
+```
+
+Review the [hook configuration](plugins/reverse-branch/hooks/hooks.json) and [entry point](plugins/reverse-branch/branch.py). In **Settings → Hooks** or CLI `/hooks`, review and trust the `UserPromptSubmit` hook if you want this shortcut. Updates may require another review.
+
+Send **`::split`** or **`：：split`** on its own. A blocked submission is expected when the hook intercepts the command. The picker opens on the current chat when it can identify it. Otherwise it asks you to choose a source. If the hook is disabled or untrusted, the command may reach the model as ordinary text.
+
+To uninstall the plugin and its local marketplace registration, run the following commands. Skip the second command if you still use that marketplace.
+
+```powershell
+codex plugin remove reverse-branch@split-local
+codex plugin marketplace remove split-local
+```
+
+## Privacy and limits
+
+- **Prompt access.** An enabled hook receives every submission. Ordinary prompts pass through without being logged by Chat Split. Disable the hook to avoid this check entirely.
+- **Context.** Splitting runs locally. Continuing the chat can send copied text to your configured model and consume context. Long histories may be compacted. The estimate counts roughly four ASCII characters or one other character per token and excludes tool traffic.
+- **Files.** Attachments become placeholders. Files, tool output, permissions and running tasks stay behind. Check the selected text for sensitive information before switching projects.
+- **Storage.** Chat Split writes a new plaintext session file and uses Codex App Server to register and verify it. It reads desktop project mappings when available. It does not edit the desktop settings database or rewrite the source chat.
+
+## Troubleshooting
+
+| Symptom | What to do |
+| --- | --- |
+| A new folder is missing from the picker | `＋ 新建工作区` creates a folder. Add it in the Codex sidebar, return to the picker and click `刷新` (Refresh). Cancelling leaves the folder in place. |
+| One project appears on several rows | Each root directory has its own row. Check the path before clicking. |
+| The branch is missing from the sidebar | Check recent chats and the destination first. Desktop membership may need manual assignment even after backend verification. Avoid creating a duplicate. |
+| The CLI version is rejected | This release stops before writing on unverified versions. Include the CLI version and redacted error when reporting an issue. |
+
+## Development
+
+Run `python -B tests/test_split.py` for the isolated end-to-end test. Additional checks cover [project mapping and history](tests/test_features.py), [picker clicks](tests/test_ui.py), [window startup](tests/test_entry.py) and [native history APIs](tests/test_native.py). The last probe checks whether the same history is both visible and available to the model.
+
+Next priorities are reliable sidebar placement and wider CLI compatibility. Cross-agent transfer is exploratory. This build supports local Codex chats only.
+
+[Codex plugins](https://developers.openai.com/plugins/build/plugins) · [Hooks](https://learn.chatgpt.com/docs/hooks) · [App Server](https://learn.chatgpt.com/docs/app-server)
+
+## License
+
+No license has been selected for this repository yet.
